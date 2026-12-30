@@ -1,6 +1,6 @@
 // きょうつうの どうぐ
 'use strict';
-const W = 1280, H = 720, RS = 1.5, TAU = Math.PI * 2;
+const W = 1280, H = 720, RS = matchMedia('(pointer:coarse)').matches ? 1.15 : 1.5, TAU = Math.PI * 2;
 const OUT = '#3a1d2c';
 const FONT = '"HGMaruGothicMPRO","Hiragino Maru Gothic ProN","M PLUS Rounded 1c","UD Digi Kyokasho NK-B","BIZ UDPGothic","Meiryo",sans-serif';
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;

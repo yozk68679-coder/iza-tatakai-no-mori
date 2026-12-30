@@ -3,7 +3,7 @@
 const Snd = {
   ac: null, muted: false, song: null, step: 0, next: 0,
   init() {
-    if (this.ac) { if (this.ac.state === 'suspended') this.ac.resume(); return; }
+    if (this.ac) { if (this.ac.state !== 'running') this.ac.resume().catch(() => { }); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
     const ac = this.ac = new A(); this.out = ac.createGain(); this.out.gain.value = this.muted ? 0 : .55;
     const cp = ac.createDynamicsCompressor(); this.out.connect(cp); cp.connect(ac.destination);

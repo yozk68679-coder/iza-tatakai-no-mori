@@ -1,7 +1,7 @@
 // ゲーム ほんたい
 'use strict';
 const $ = s => document.querySelector(s), cv = $('#cv'), cx = cv.getContext('2d'); cv.width = W * RS; cv.height = H * RS;
-const TOUCH = matchMedia('(pointer:coarse)').matches, keys = {}, clearKeys = () => { for (const k in keys) keys[k] = false; };
+const TOUCH = matchMedia('(pointer:coarse)').matches, keys = {}, clearKeys = () => { for (const k in keys) keys[k] = false; fingers.clear(); TB.forEach(b => b.classList.remove('on')); };
 const G = {
   mode: 'title', t: 0, shake: 0, foes: [], shots: [], items: [], gems: [], waves: [], slashes: [], bolts: [], beams: [], fade: 0, fields: {},
   start() { // はじめから
@@ -131,8 +131,8 @@ const Draw = {
     const h = G.hero, b = G.boss; if (G.down > 2.6) { if (G.mode === 'play') { txt(c, G.stage > 1 ? 'アンギャラオーに' : 'メガガオーが', W / 2, 120, 52, '#fff', OUT, 'center', 13); txt(c, G.stage > 1 ? 'かった！！' : 'なかまに なった！', W / 2, 192, 72 * (1 + Math.sin(t * 6) * .02), '#ffe24a', '#a01850', 'center', 17); } return; } if (G.mode === 'clear') return;
     const key = [h.hp, G.wi, G.weapon.sig, G.weapon.star, G.weapons.length, G.gem, Object.values(G.mats)].join('|'); if (key !== this.hudKey) { this.hudKey = key; this.hudCel.redraw(k => this.hudTop(k, h)); } c.drawImage(this.hudCel.cv, 0, 0, W, 176);
     if (G.bump && t - G.bump.t < .33) drawMat(c, G.bump.el, 734 + ELS.indexOf(G.bump.el) * 79, 45, .8 + .5 * (1 - (t - G.bump.t) * 3), t);
-    if (G.canMake() && !G.down) { const s = Math.sin(t * 5) * 3; rr(c, 936 - s, 86 - s, 326 + s * 2, 46 + s * 2, 23, lg(c, 0, 86, 0, 132, '#ffb83a', '#f0602a'), '#fff', 4); txt(c, 'C ぶきが つくれるよ！', 1099, 110, 25, '#fff', OUT, 'center', 6); }
-    if (b && b.st !== 'intro') { const bw = TOUCH ? 490 : 688, bx = 396, by = 617; rr(c, bx, by, bw, 40, 20, 'rgba(38,14,40,.88)', '#fff', 4); const r = b.hp / b.max; if (r > 0) rr(c, bx + 6, by + 6, Math.max(28, (bw - 12) * r), 28, 14, lg(c, bx, 0, bx + bw, 0, '#ff3a4a', '#c82aa0', '#7a3ae0')); txt(c, b.name, bx - 14, by + 21, b.name.length > 5 ? (TOUCH ? 19 : 28) : 32, '#ffe24a', OUT, 'right'); txt(c, `${Math.ceil(b.hp)}/${b.max}`, bx + bw / 2, by + 21, 23, '#fff', OUT, 'center', 5); }
+    if (G.canMake() && !G.down) { const s = Math.sin(t * 5) * 3; rr(c, 936 - s, 86 - s, 326 + s * 2, 46 + s * 2, 23, lg(c, 0, 86, 0, 132, '#ffb83a', '#f0602a'), '#fff', 4); txt(c, TOUCH ? 'ぶきが つくれるよ！' : 'C ぶきが つくれるよ！', 1099, 110, 25, '#fff', OUT, 'center', 6); }
+    if (b && b.st !== 'intro') { const bw = TOUCH ? 540 : 688, bx = TOUCH ? 372 : 396, by = 617; rr(c, bx, by, bw, 40, 20, 'rgba(38,14,40,.88)', '#fff', 4); const r = b.hp / b.max; if (r > 0) rr(c, bx + 6, by + 6, Math.max(28, (bw - 12) * r), 28, 14, lg(c, bx, 0, bx + bw, 0, '#ff3a4a', '#c82aa0', '#7a3ae0')); if (!TOUCH) txt(c, b.name, bx - 14, by + 21, b.name.length > 5 ? 28 : 32, '#ffe24a', OUT, 'right'); txt(c, `${TOUCH ? b.name + '　' : ''}${Math.ceil(b.hp)}/${b.max}`, bx + bw / 2, by + 21, 23, '#fff', OUT, 'center', 5); }
     if (!TOUCH) { if (!this.keyOk) { this.keyOk = 1; this.keyCel.redraw(c => { let x = 226; const y = 694; rr(c, 200, y - 27, 880, 54, 27, 'rgba(38,22,52,.72)'); x = this.key(c, x, y, '← →', 'あるく'); x = this.key(c, x + 6, y, 'スペース', 'ジャンプ'); x = this.key(c, x + 6, y, 'Z', 'こうげき'); x = this.key(c, x + 6, y, 'X', 'ぶき'); this.key(c, x + 6, y, 'C', 'こうぼう'); }); } c.drawImage(this.keyCel.cv, 0, 660, W, 60); }
     if (G.ally) { const a = G.ally, k = a.st === 'follow' ? 1 - a.cd / a.CD : 1; rr(c, 20, 168, 214, 36, 18, 'rgba(38,22,52,.78)', '#fff', 3); txt(c, 'ビーム', 66, 187, 20, '#fff', null); rr(c, 104, 178, 118, 16, 8, '#5a3a4a'); if (k > .06) rr(c, 104, 178, 118 * k, 16, 8, k < 1 ? '#ff7a4a' : '#5aff6a'); }
     if (G.title > 0 && G.stage > 1) { G.title -= 1 / 60; c.save(); c.globalAlpha = Math.min(1, G.title); txt(c, 'ステージ 2', W / 2, 300, 46, '#fff', '#3a1a7a', 'center', 12); txt(c, 'りゅうせいの もり', W / 2, 378, 84, '#ffe24a', '#5a1a8a', 'center', 20); c.restore(); }
@@ -144,7 +144,7 @@ const Draw = {
     const t = 1;
     rr(c, 20, 16, 372, 58, 29, 'rgba(38,22,52,.78)', '#fff', 3); drawHeart(c, 52, 47, 1.05); rr(c, 86, 29, 190, 31, 15, '#5a3a4a', OUT, 4); const k = h.hp / 100; if (k > 0) { rr(c, 88, 31, Math.max(24, 186 * k), 27, 13, k > .5 ? lg(c, 0, 31, 0, 58, '#c8ff7a', '#4ac83a') : k > .25 ? lg(c, 0, 31, 0, 58, '#ffe88a', '#ffa82a') : lg(c, 0, 31, 0, 58, '#ff9a8a', '#e8283a')); rr(c, 96, 35, Math.max(8, 170 * k), 6, 3, 'rgba(255,255,255,.5)'); } txt(c, h.hp + '/100', 331, 46, 22, '#fff', null);
     // ぶき
-    const w = G.weapon; rr(c, 20, 84, 372, 74, 18, 'rgba(38,22,52,.78)', '#ffd23a', 3); c.save(); c.translate(42, 141); c.rotate(-Math.PI / 4); { const z = w.up.length ? .4 : .52; c.scale(z, z); } drawWeapon(c, w, t); c.restore(); let fs = 25; c.font = `bold ${fs}px ${FONT}`; const mw = c.measureText(w.name).width; if (mw > 270) fs *= 270 / mw; txt(c, w.name, 112, 111, fs, '#fff', null, 'left'); txt(c, '★'.repeat(w.star), 112, 140, 20, '#ffd23a', null, 'left'); if (G.weapons.length > 1) { txt(c, `X で かえる ${G.wi + 1}/${G.weapons.length}`, 380, 141, 18, '#ffe9a0', null, 'right'); }
+    const w = G.weapon; rr(c, 20, 84, 372, 74, 18, 'rgba(38,22,52,.78)', '#ffd23a', 3); c.save(); c.translate(42, 141); c.rotate(-Math.PI / 4); { const z = w.up.length ? .4 : .52; c.scale(z, z); } drawWeapon(c, w, t); c.restore(); let fs = 25; c.font = `bold ${fs}px ${FONT}`; const mw = c.measureText(w.name).width; if (mw > 270) fs *= 270 / mw; txt(c, w.name, 112, 111, fs, '#fff', null, 'left'); txt(c, '★'.repeat(w.star), 112, 140, 20, '#ffd23a', null, 'left'); if (G.weapons.length > 1) { txt(c, `${TOUCH ? '' : 'X で '}かえる ${G.wi + 1}/${G.weapons.length}`, 380, 141, 18, '#ffe9a0', null, 'right'); }
     // そざい
     rr(c, 702, 16, 412, 58, 29, 'rgba(38,22,52,.78)', '#fff', 3); ELS.forEach((e, i) => { const x = 734 + i * 79; drawMat(c, e, x, 45, .8, t); txt(c, '' + G.mats[e], x + 34, 47, 26, '#fff', null); });
     rr(c, 1128, 16, 134, 58, 29, 'rgba(38,22,52,.78)', '#fff', 3); drawGem(c, 1160, 45, .85, t); txt(c, '' + G.gem, 1214, 47, 29, '#fff', null);
@@ -160,14 +160,31 @@ addEventListener('keydown', e => {
   if (m) { if (e.repeat) return; if (['Space', 'KeyZ', 'Enter'].includes(k)) { const f = document.activeElement, b = f && f.tagName === 'BUTTON' && m.contains(f) && !f.disabled ? f : m.querySelector('.main:not(:disabled)'); if (b) b.click(); } else if (Shop.open && (k === 'KeyC' || k === 'Escape')) Shop.close(); else if (k.startsWith('Arrow')) moveFocus(m, k); return; }
   if (MAP[k]) { if (MAP[k] === 'jump' && !e.repeat && G.hero) G.hero.buf = .14; keys[MAP[k]] = true; } if (!e.repeat) { if (k === 'KeyC') act('shop'); if (k === 'KeyX') act('swap'); }
 });
-addEventListener('keyup', e => { if (MAP[e.code]) keys[MAP[e.code]] = false; if (e.code === 'Space') e.preventDefault(); }); addEventListener('blur', clearKeys); addEventListener('pointerdown', () => Snd.init()); cv.addEventListener('pointerdown', e => { if (e.offsetX > 930 && e.offsetY > 80 && e.offsetY < 138 && G.mode === 'play' && G.canMake()) act('shop'); });
+addEventListener('keyup', e => { if (MAP[e.code]) keys[MAP[e.code]] = false; if (e.code === 'Space') e.preventDefault(); }); addEventListener('blur', clearKeys); for (const n of ['pointerdown', 'pointerup', 'touchend', 'click']) addEventListener(n, () => Snd.init()); document.addEventListener('visibilitychange', () => { clearKeys(); if (Snd.ac) document.hidden ? Snd.ac.suspend() : Snd.ac.resume().catch(() => { }); }); cv.addEventListener('pointerdown', e => { if (e.offsetX > 930 && e.offsetY > 80 && e.offsetY < 138 && G.mode === 'play' && G.canMake()) act('shop'); if (TOUCH && e.offsetX < 392 && e.offsetY > 80 && e.offsetY < 162) act('swap'); });
 function moveFocus(m, k) { // やじるしで ボタンを えらぶ
   const bs = [...m.querySelectorAll('button:not(:disabled)')], f = document.activeElement; if (!bs.includes(f)) { (m.querySelector('.main:not(:disabled)') || bs[0])?.focus(); return; } const r = f.getBoundingClientRect(), v = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[k]; let best, bd = 9e9; for (const b of bs) { if (b === f) continue; const q = b.getBoundingClientRect(), dx = q.x + q.width / 2 - r.x - r.width / 2, dy = q.y + q.height / 2 - r.y - r.height / 2, al = dx * v[0] + dy * v[1], sd = Math.abs(dx * v[1]) + Math.abs(dy * v[0]); if (al > 8 && al + sd * 2.2 < bd) { bd = al + sd * 2.2; best = b; } } best?.focus();
 }
 function toggleMute() { Snd.mute(); $('#mute').textContent = Snd.muted ? 'おと：なし' : 'おと：あり'; $('#mute').blur(); }
-$('#mute').onclick = () => { Snd.init(); toggleMute(); }; $('#go').onclick = () => { Snd.init(); Snd.play('click'); $('#title').hidden = true; G.start(); }; $('#re').onclick = () => { Snd.play('click'); G.retry(); }; $('#again').onclick = () => { if (G.stage < 2) { Snd.play('click'); return G.toStage2(); } G.L = G.fields.field; $('#clear').hidden = true; $('#title').hidden = false; G.mode = 'title'; Fx.list = []; Snd.music(null); document.activeElement.blur(); };
-document.querySelectorAll('#touch button').forEach(b => { const k = b.dataset.k, up = e => { e.preventDefault(); keys[k] = false; }; b.addEventListener('pointerdown', e => { e.preventDefault(); if (k === 'shop' || k === 'swap') return act(k); keys[k] = true; if (k === 'jump' && G.hero) G.hero.buf = .14; }); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(n, up); }); addEventListener('contextmenu', e => { if (e.target.closest('#touch')) e.preventDefault(); });
-function fit() { const s = Math.min(innerWidth / W, innerHeight / H); $('#game').style.transform = `translate(${(innerWidth - W * s) / 2}px,${(innerHeight - H * s) / 2}px) scale(${s})`; } addEventListener('resize', fit); fit();
+$('#mute').onclick = () => { Snd.init(); toggleMute(); }; $('#go').onclick = () => { Snd.init(); Snd.play('click'); if (TOUCH) wide(); $('#title').hidden = true; G.start(); }; $('#re').onclick = () => { Snd.play('click'); G.retry(); }; $('#again').onclick = () => { if (G.stage < 2) { Snd.play('click'); return G.toStage2(); } G.L = G.fields.field; $('#clear').hidden = true; $('#title').hidden = false; G.mode = 'title'; Fx.list = []; Snd.music(null); document.activeElement.blur(); };
+// ---- スマホの そうさ（ゆびを すべらせても むきが かわる）
+const TB = [...document.querySelectorAll('#touch button')], fingers = new Map();
+function press() { const on = new Set(fingers.values()); for (const b of TB) { const k = b.dataset.k; b.classList.toggle('on', on.has(k)); if (k !== 'shop' && k !== 'swap') keys[k] = on.has(k); } }
+const nearKey = (e, ks) => { let best, bd = 1e9; for (const b of TB) if (ks.includes(b.dataset.k)) { const r = b.getBoundingClientRect(), d = Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2); if (d < bd) { bd = d; best = b.dataset.k; } } return best; };
+for (const b of TB) {
+  const k = b.dataset.k, pair = k === 'left' || k === 'right' ? ['left', 'right'] : [k];
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (k === 'shop' || k === 'swap') return act(k); try { b.setPointerCapture(e.pointerId); } catch { } fingers.set(e.pointerId, k); if (k === 'jump' && G.hero) G.hero.buf = .14; press(); });
+  b.addEventListener('pointermove', e => { if (pair.length > 1 && fingers.has(e.pointerId)) { fingers.set(e.pointerId, nearKey(e, pair)); press(); } });
+}
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (fingers.delete(e.pointerId)) press(); });
+for (const n of ['contextmenu', 'gesturestart', 'dblclick']) addEventListener(n, e => { if (TOUCH) e.preventDefault(); });
+function wide() { // Android は ぜんがめん＋よこむき。iPhone は できないので なにもしない
+  const d = document.documentElement; if (d.requestFullscreen && !document.fullscreenElement) d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation?.lock?.('landscape')).catch(() => { });
+}
+function fit() { // スマホが たてむきの ときは がめんを 90ど まわして おおきく みせる
+  const iw = innerWidth, ih = innerHeight, turn = TOUCH && ih > iw * 1.05, w = turn ? ih : iw, h = turn ? iw : ih, s = Math.min(w / W, h / H), R = $('#root').style; R.width = w + 'px'; R.height = h + 'px'; R.transform = turn ? `translate(${iw}px,0) rotate(90deg)` : '';
+  R.setProperty('--u', Math.min(h, w * .56) / 100 + 'px'); R.setProperty('--l', `env(safe-area-inset-${turn ? 'top' : 'left'},0px)`); R.setProperty('--r', `env(safe-area-inset-${turn ? 'bottom' : 'right'},0px)`); $('#game').style.transform = `translate(${(w - W * s) / 2}px,${(h - H * s) / 2}px) scale(${s})`;
+}
+addEventListener('resize', fit); addEventListener('orientationchange', () => { fit(); setTimeout(fit, 300); setTimeout(fit, 900); }); fit();
 // ---- はじまり
 Bg.build(); G.fields.field = fieldLevel(); G.fields.boss = arenaLevel(); G.fields.field2 = field2Level(); G.fields.boss2 = arena2Level(); Bg.level(G.fields.field); Bg.level(G.fields.boss); Draw.tw = starter(); $('#load').hidden = true;
 let last = performance.now(), acc = 0; const STEP = 1 / 60;
