@@ -2,15 +2,31 @@
 'use strict';
 const Snd = {
   ac: null, muted: false, song: null, step: 0, next: 0,
-  init() {
+  // スマホの スピーカーは ちいさいので おおきめに する
+  vol: matchMedia('(pointer:coarse)').matches ? .95 : .55,
+  // iPhone: マナーモードでも ゲームの おとが でるように する
+  phone() {
+    try { if (navigator.audioSession) { navigator.audioSession.type = 'playback'; return; } } catch { }
+    if (!/iP(hone|ad|od)/.test(navigator.userAgent) && !(/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1)) return;
+    if (!this.hush) { // ふるい iPhone: むおんの おとを ならしつづけると マナーモードでも でる
+      const n = 8000, b = new Uint8Array(44 + n), v = new DataView(b.buffer), w = (o, t) => { for (let i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); };
+      w(0, 'RIFF'); v.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true); w(36, 'data'); v.setUint32(40, n, true); b.fill(128, 44);
+      const a = this.hush = new Audio(URL.createObjectURL(new Blob([b], { type: 'audio/wav' }))); a.loop = true; a.setAttribute('playsinline', '');
+    }
+    if (this.hush.paused) this.hush.play().catch(() => { });
+  },
+  sleep(h) { if (!this.ac) return; if (h) { this.ac.suspend(); this.hush?.pause(); } else this.ac.resume().catch(() => { }); },
+  init() { // かならず ゆびを はなした とき・クリック・キーで よぶ（スマホの きまり）
+    this.phone();
     if (this.ac) { if (this.ac.state !== 'running') this.ac.resume().catch(() => { }); return; }
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return;
-    const ac = this.ac = new A(); this.out = ac.createGain(); this.out.gain.value = this.muted ? 0 : .55;
+    const ac = this.ac = new A(); this.out = ac.createGain(); this.out.gain.value = this.muted ? 0 : this.vol;
+    const k = ac.createBufferSource(); k.buffer = ac.createBuffer(1, 1, 22050); k.connect(ac.destination); k.start(0); if (ac.state !== 'running') ac.resume().catch(() => { });
     const cp = ac.createDynamicsCompressor(); this.out.connect(cp); cp.connect(ac.destination);
     const n = ac.sampleRate, b = this.nb = ac.createBuffer(1, n, n), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
     setInterval(() => this.tick(), 60);
   },
-  mute() { this.muted = !this.muted; if (this.out) this.out.gain.value = this.muted ? 0 : .55; },
+  mute() { this.muted = !this.muted; if (this.out) this.out.gain.value = this.muted ? 0 : this.vol; },
   tone(f, f2, dur, type = 'triangle', v = .25, at = 0) {
     if (!this.ac) return; const t = this.ac.currentTime + at, o = this.ac.createOscillator(), g = this.ac.createGain(); o.type = type;
     o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
