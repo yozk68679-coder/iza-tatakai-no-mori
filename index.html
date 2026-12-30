@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>いざ、戦いの森へ！</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="cv"></canvas>
+  <div id="title" class="ov">
+    <h1><span>いざ、</span><ruby>戦<rt>たたか</rt></ruby>いの<ruby>森<rt>もり</rt></ruby>へ！</h1>
+    <button id="go" class="big main">ぼうけんに でる！</button>
+    <div class="how"><span><kbd>←</kbd><kbd>→</kbd>あるく</span><span><kbd>スペース</kbd>ジャンプ</span><span><kbd>Z</kbd>こうげき</span><span><kbd>X</kbd>ぶきを かえる</span><span><kbd>C</kbd>ぶき こうぼう</span></div>
+  </div>
+  <div id="shop" class="ov" hidden></div>
+  <div id="over" class="ov dark" hidden><h2>やられちゃった…</h2><p>ぶきと そざいは そのままだよ！</p><button id="re" class="big main">もういちど！</button></div>
+  <div id="clear" class="ov" hidden><h2 class="gc" id="ch">ゲームクリア！</h2><p class="fr" id="cp"></p><div id="cinfo"></div><button id="again" class="big main">さいしょから あそぶ</button></div>
+  <div id="touch" hidden><button data-k="left">←</button><button data-k="right">→</button><button data-k="shop" class="s">こうぼう</button><button data-k="swap" class="s">ぶき</button><button data-k="atk" class="a">こうげき</button><button data-k="jump" class="j">ジャンプ</button></div>
+  <button id="mute">おと：あり</button>
+  <div id="load">よみこみちゅう…</div>
+</div>
+<script src="js/util.js"></script><script src="js/audio.js"></script><script src="js/weapons.js"></script><script src="js/art_items.js"></script><script src="js/art_hero.js"></script><script src="js/art_boss.js"></script><script src="js/art_bg.js"></script><script src="js/stage.js"></script><script src="js/boss.js"></script><script src="js/stage2.js"></script><script src="js/workshop.js"></script><script src="js/game.js"></script>
+</body>
+</html>
