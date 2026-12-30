@@ -97,12 +97,13 @@ class Boss2 extends Boss {
     else if (this.st === 'meteor') { jaw = 1; hd = [-20, -40, -.42 + Math.sin(t * 30) * .015]; if (this.vol < 2 && t > .5 + this.vol * 1.9) { this.vol++; this.volley(p); Snd.play('charge'); G.shake = .5; } if (t > 4.5) { this.set('tired'); Fx.text(this.x, GY - 390, 'チャンス！', '#ffe24a', 56); } }
     else if (this.st === 'tired') { this.dizzy = true; cr = .7; jaw = .6; hd = [60, 170 + Math.sin(t * 4) * 12, .25]; if (t > 3) { this.dizzy = false; this.set('idle'); } }
     else if (this.st === 'down') { this.dizzy = true; cr = 1; jaw = .5; hd = [90, 330, .3]; }
+    else if (this.st === 'friend') { this.dizzy = false; jaw = .75; hd = [0, -20 + Math.sin(t * 6) * 26, -.08]; rear = .12 + Math.sin(t * 6) * .12; }
     const q = 1 - Math.exp(-k * dt); this.head = this.head.map((v, i) => lerp(v, hd[i], q)); this.jaw = lerp(this.jaw, jaw, q); this.rear = lerp(this.rear, rear, q); this.crouch = lerp(this.crouch, cr, q); this.step = this.step.map((v, i) => lerp(v, st[i], 1 - Math.exp(-14 * dt)));
-    if (this.st !== 'intro' && this.st !== 'down') { if (far < 140 && p.y > GY - 280) G.hurtHero(4, p.x < this.x ? -1 : 1); this.minions(dt, p, 14, 2); }
+    if (!['intro', 'down', 'friend'].includes(this.st)) { if (far < 140 && p.y > GY - 280) G.hurtHero(4, p.x < this.x ? -1 : 1); this.minions(dt, p, 14, 2); }
   }
   draw(c) {
     el(c, this.x, GY + 4, 250, 17, 'rgba(20,8,50,.45)'); const pose = { t: this.t2, rear: this.rear, crouch: this.crouch, head: this.head, jaw: this.jaw, step: this.step, dizzy: this.dizzy, rage: this.hp < this.max * .5 };
-    c.save(); c.translate(this.x, GY + 6); c.scale(this.dir, 1); this.cel = this.cel || new Cel(900, 520, 460, 490, 1.15); this.cel.put(c, ['idle', 'tired', 'down', 'meteor'].includes(this.st) ? 3 : 2, k => { k.save(); k.scale(AS, AS); drawAngya(k, pose); k.restore(); if (this.flash > 0) { k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgba(255,255,255,.34)'; k.fillRect(-460, -490, 900, 520); } }); c.restore();
+    c.save(); c.translate(this.x, GY + 6); c.scale(this.dir, 1); this.cel = this.cel || new Cel(900, 520, 460, 490, 1.15); this.cel.put(c, ['idle', 'tired', 'down', 'meteor', 'friend'].includes(this.st) ? 3 : 2, k => { k.save(); k.scale(AS, AS); drawAngya(k, pose); k.restore(); if (this.flash > 0) { k.globalCompositeOperation = 'source-atop'; k.fillStyle = 'rgba(255,255,255,.34)'; k.fillRect(-460, -490, 900, 520); } }); c.restore();
   }
 }
 // ---- なかまの メガガオー

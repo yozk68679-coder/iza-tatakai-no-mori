@@ -71,7 +71,7 @@ function mixResult(mats) {
   return makeWeapon([TYPES[i]], els);
 }
 function fuseResult(a, b) {
-  const parts = [...new Set([...a.parts, ...b.parts])].slice(0, 3);
+  const parts = [...new Set([...a.parts, ...b.parts])].slice(0, 4);
   let els = [...new Set([...a.els, ...b.els])].filter(e => e !== 'basic'); els = els.length ? cleanEls(els) : ['iron'];
   return makeWeapon(parts, els, 1, true, parts.filter(t => a.up.includes(t) || b.up.includes(t)));
 }
