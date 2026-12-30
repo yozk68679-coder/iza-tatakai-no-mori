@@ -41,9 +41,11 @@ const UP = {
 const upMats = u => ELS.flatMap(e => Array(u.need[e] || 0).fill(e));
 const makeUp = t => makeWeapon([t], UP[t].els, 1, false, [t]);
 function makeWeapon(parts, els, star = 1, fusion = false, up = []) {
-  const w = { parts, els, star, fusion, up, sig: (up.length ? 'U' + [...up].sort().join('+') + ':' : '') + (fusion ? 'F:' : '') + [...parts].sort().join('+') + ':' + els.join() };
+  const evo = fusion ? findEvo(parts) : null; if (evo) parts = [...evo.parts]; // しんか ぶき（evolve.js）。えらぶ じゅんばんが ちがっても おなじに なる
+  const w = { parts, els, star, fusion, up, evo, sig: (up.length ? 'U' + [...up].sort().join('+') + ':' : '') + (fusion ? 'F:' : '') + [...parts].sort().join('+') + ':' + els.join() };
   const p = preName(els);
-  if (fusion) w.name = `${p} ${parts.length > 2 ? 'ちょうがったい ' : parts.length < 2 ? 'ツイン' : ''}${parts.map(t => TY[t].fuse).join('')}`;
+  if (evo && evo.name) w.name = `${p} ${evo.name}`;
+  else if (fusion) w.name = `${p} ${parts.length > 2 ? 'ちょうがったい ' : parts.length < 2 ? 'ツイン' : ''}${parts.map(t => TY[t].fuse).join('')}`;
   else w.name = `${p} ${TY[parts[0]].name}`;
   if (up.length) w.name = fusion ? 'スーパー ' + w.name : UP[parts[0]].name;
   return w;

@@ -64,6 +64,7 @@ function drawUp(c, type, t) { // すごい ぶきの かざり
   if (type === 'hammer') for (const s of [-1, 1]) { c.save(); c.scale(1, s); sh(c, 'M66,44 L58,66 L72,62 L68,88 L94,58 L82,60 L96,42Z', lg(c, 0, 44, 0, 86, '#fffcd0', '#ffc81e'), OUT, 4); c.restore(); }
 }
 function drawWeapon(c, w, t = 0) {
+  if (w.evo) return drawEvo(c, w, t); // しんか ぶき
   const n = w.parts.length; if (w.up.includes(w.parts[0])) { c.scale(1.1, 1.1); drawUp(c, w.parts[0], t); }
   if (w.fusion) {
     glow(c, 55, 0, 85 + Math.sin(t * 6) * 6, EL[w.els[(t * 2 | 0) % w.els.length]].glow, .55);
@@ -76,5 +77,5 @@ function drawWeapon(c, w, t = 0) {
 }
 // ボタンなどに つかう ちいさな え
 function iconCanvas(px, fn) { const [cv, c] = mk(100, 100, px / 50); cv.style.width = cv.style.height = px + 'px'; fn(c); return cv; }
-function weaponIcon(w, px) { return iconCanvas(px, c => { c.translate(22, 78); c.rotate(-Math.PI / 4); { const z = w.up.length ? .54 : .74; c.scale(z, z); if (w.up.length) c.translate(14, 0); } drawWeapon(c, w, 1); }); }
+function weaponIcon(w, px) { return iconCanvas(px, c => { c.translate(22, 78); c.rotate(-Math.PI / 4); if (w.evo) { c.translate(39.6 - w.evo.cx * w.evo.z, 0); c.scale(w.evo.z, w.evo.z); } else { const z = w.up.length ? .54 : .74; c.scale(z, z); if (w.up.length) c.translate(14, 0); } drawWeapon(c, w, 1); }); }
 function matIcon(e, px) { return iconCanvas(px, c => drawMat(c, e, 50, 50, 1.75)); }

@@ -53,3 +53,6 @@ h1 span{color:#fff}h1 rt{font-size:29px;-webkit-text-stroke-width:9px;letter-spa
 @media (prefers-reduced-motion:reduce){#title .big{animation:none}}
 .card.up{width:330px}.up.can{background:linear-gradient(#fff,#ffd9f4);border-color:#a05aff;box-shadow:0 6px 0 #6a2ac0}.up .nm2{height:34px;font-size:25px}.ds{font-size:17px;height:24px;white-space:nowrap}.nd{display:flex;align-items:center;font-size:24px;margin:0 7px}.nd.ng{opacity:.45}.tab{padding-inline:28px}
 #cinfo .bonus{background:#fff0a0;border-color:#a05aff}
+
+/* もちもの：わくの なかに ならべる（.bag の グリッドが わくに かかるのを ふせぐ） */
+.panel.bag{display:flex;height:566px;gap:0}
